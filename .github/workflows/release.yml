@@ -34,7 +34,12 @@ jobs:
           grep -q "versionCode $VERSION_CODE" android/app/build.gradle
 
       - name: Use the shipped interface
-        run: cp app-ui/interface.html index.html
+        run: |
+          cp app-ui/interface.html index.html
+          # The interface is prebuilt, so VITE_ANDROID_VERSION_CODE cannot reach it.
+          # Without this, the update checker reports every release as new.
+          sed -i "s/el(t\.tag_name)!==null&&!0/el(t.tag_name)!==null\&\&el(t.tag_name)>$VERSION_CODE/" index.html
+          grep -q "el(t.tag_name)>$VERSION_CODE" index.html
 
       - run: npm install --no-audit --no-fund
       - run: npm run typecheck
