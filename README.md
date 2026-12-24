@@ -9,7 +9,7 @@ Download the APK from [Releases](https://github.com/GrollynTroll/Elnor/releases/
 ## Build it yourself
 
 ```
-npm ci
+npm install
 npm run dev     # run in the browser
 npm test        # tests
 npm run build   # typecheck and production build
@@ -31,3 +31,7 @@ The release workflow tests, builds, signs and publishes the APK. It needs the Ac
 ## Security
 
 See the [security policy](SECURITY.md).
+
+## License
+
+Copyright (c) 2026 GrollynTroll. All rights reserved. You may use the official releases for free, but not copy, change or share the code without permission. See [LICENSE](LICENSE).

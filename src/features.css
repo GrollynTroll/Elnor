@@ -1,0 +1,883 @@
+/* ==========================================================================
+   Elnora · test completion, results review, tome folders, keyboard-safe popups.
+   Loaded last. Everything here reads the existing theme tokens (--bg, --surface,
+   --accent, --line…), so it follows whatever palette the app is using; the two
+   new review colours are tokens as well.
+   ========================================================================== */
+
+:root {
+  /* Review colours. --correct is deliberately brighter than --accent (the colour of a
+     submitted answer) so the right answer always reads as the stronger of the two. */
+  --correct: #5be3a8;
+  --correct-soft: rgba(91, 227, 168, 0.16);
+  --correct-glow: rgba(91, 227, 168, 0.38);
+  --on-correct: #06281b;
+  --miss: #ff9a95;
+  --miss-soft: rgba(229, 100, 95, 0.16);
+}
+
+#root,
+.page-root {
+  max-width: 100%;
+}
+
+/* ------------------- popups that stay above the keyboard -------------------
+   The overlay already ends at the top of the keyboard (native IME inset). These rules
+   make the popup itself fit the space that is left: the body scrolls, the title and the
+   action buttons stay put, and nothing depends on a keyboard height. */
+
+.scrim.sheet {
+  padding-top: calc(var(--safe-top) + 12px);
+}
+.dialog {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  max-height: min(90dvh, 100%);
+  padding-bottom: 0;
+}
+.scrim.sheet .dialog {
+  max-height: 100%;
+  padding-bottom: 0;
+}
+.dialog-title {
+  flex: none;
+}
+.dialog-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0 -20px;
+  padding: 2px 20px 8px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.dialog-actions {
+  flex: none;
+  margin: 0 -20px;
+  padding: 10px 20px calc(8px + var(--safe-bottom));
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+}
+.dialog input,
+.dialog textarea,
+.screen input,
+.screen textarea {
+  scroll-margin: 24px 0;
+}
+/* With the keyboard open the navigation bar is covered, so its inset must not be added again. */
+html[data-ime-open='true'] .scrim,
+html[data-ime-open='true'] .screen:not(.draw-screen) {
+  --safe-bottom: 0px;
+}
+
+/* ------------------------------ tome folders ------------------------------ */
+
+.shelf {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  max-width: 100%;
+}
+.shelf-strip {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  gap: 8px;
+  padding: 4px 16px 8px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  touch-action: pan-x pan-y;
+  scrollbar-width: none;
+}
+.shelf-strip::-webkit-scrollbar {
+  display: none;
+}
+.shelf-chip {
+  flex: none;
+  max-width: 72vw;
+}
+.shelf-name {
+  min-width: 0;
+  max-width: 40vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.shelf-add {
+  border-style: dashed;
+  background: transparent;
+  color: var(--accent);
+}
+.shelf .icon-btn {
+  flex: none;
+  margin: 0 4px 4px 0;
+}
+.shelf + .folders {
+  padding-top: 0;
+}
+
+.pick-intro {
+  margin: 0 0 12px;
+}
+.pick {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 6px;
+}
+.pick-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 2px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--bg);
+  color: var(--text-2);
+  font: 700 15px var(--font);
+  text-align: left;
+  transition: border-color 160ms ease, background 160ms ease, color 160ms ease, transform 180ms var(--arcane-spring);
+}
+.pick-option:active {
+  transform: scale(0.98);
+}
+.pick-option.on {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.pick-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pick-new {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 2px 0 6px;
+  padding: 10px 4px;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: 800 14px var(--font);
+  letter-spacing: 0.04em;
+}
+.forge-folders {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+.forge-folder-choice {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  max-width: 100%;
+  padding: 0 16px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 800 14px 'Nunito', sans-serif;
+  letter-spacing: 0.02em;
+}
+.forge-folder-new {
+  border-style: dashed;
+  background: transparent;
+  color: var(--forge-gold);
+  box-shadow: none;
+}
+
+/* ------------------------- cleaner test layout ------------------------- */
+
+.rows {
+  gap: 12px;
+  padding: 10px 14px 4px;
+}
+.rows.group-fives .row.g5 {
+  margin-bottom: 10px;
+}
+.qcard {
+  border-radius: 18px;
+  contain-intrinsic-size: auto 136px;
+}
+.qcard .row-main {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 14px;
+  min-height: 0;
+  padding: 14px 14px 16px;
+}
+.row-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 42px;
+}
+.qcard .qnum {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: auto;
+  min-width: 40px;
+  height: 40px;
+  margin: 0;
+  padding: 0 9px;
+  border: 2px solid var(--line);
+  border-radius: 13px;
+  background: var(--bg);
+  color: var(--text-3);
+  font-size: 16px;
+  text-align: center;
+  transition: border-color 200ms ease, color 200ms ease;
+}
+.qcard.done .qnum {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.qtag {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-3);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.qcard.done .qtag {
+  color: var(--text-2);
+}
+.qcard .acts {
+  margin-left: auto;
+  gap: 4px;
+}
+.qcard .act {
+  width: 44px;
+  height: 44px;
+}
+.qcard .opts {
+  display: grid;
+  grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr));
+  gap: 10px;
+  max-width: calc(var(--n, 4) * 72px);
+}
+.qcard .bubble {
+  width: 100%;
+  max-width: 56px;
+  height: auto;
+  aspect-ratio: 1;
+  justify-self: center;
+  font-size: 17px;
+}
+.qcard .att {
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 14px 14px;
+  border-top: 2px dashed var(--line);
+}
+
+.complete-dock {
+  display: grid;
+  gap: 12px;
+  margin: 6px 14px 0;
+  padding: 18px 2px calc(24px + var(--safe-bottom));
+  text-align: center;
+}
+.complete-note {
+  margin: 0;
+  color: var(--text-3);
+  font-size: 13.5px;
+  font-weight: 700;
+}
+.btn.complete-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  height: 56px;
+  border-radius: 16px;
+  font-size: 16px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+/* ------------------------------- results ------------------------------- */
+
+.results-enter {
+  animation: route-forward 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.rsummary {
+  display: grid;
+  gap: 14px;
+  margin: 10px 14px 0;
+  padding: 16px;
+  border: 2px solid var(--line);
+  border-bottom: 4px solid var(--sunken);
+  border-radius: 18px;
+  background: var(--surface);
+}
+.rsummary-line {
+  margin: 0;
+  color: var(--text-3);
+  font-size: 13px;
+  font-weight: 700;
+}
+.rstats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rstats li {
+  display: grid;
+  gap: 2px;
+  justify-items: center;
+  padding: 10px 4px;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  background: var(--bg);
+}
+.rstats b {
+  font: 800 20px 'Cinzel', Georgia, serif;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+.rstats span {
+  color: var(--text-3);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.rstats .right b {
+  color: var(--correct);
+}
+.rstats .wrong b {
+  color: var(--miss);
+}
+.rstats .todo b {
+  color: var(--accent);
+}
+.rsummary-btn {
+  width: 100%;
+  height: 48px;
+}
+.rsummary-done {
+  margin: 0;
+  color: var(--correct);
+  font-weight: 800;
+  text-align: center;
+}
+
+.rcards {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 8px 14px calc(28px + var(--safe-bottom));
+  list-style: none;
+}
+.rcard {
+  position: relative;
+  display: grid;
+  gap: 16px;
+  padding: 14px 14px 16px 18px;
+  overflow: hidden;
+  border: 2px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: 0 3px 0 var(--arcane-shadow);
+  transition: border-color 240ms ease, background 240ms ease;
+  animation: folder-rise 420ms cubic-bezier(0.2, 0.8, 0.25, 1) var(--folder-delay, 0ms) both;
+}
+.rcard::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 5px;
+  background: transparent;
+  transition: background 240ms ease;
+}
+.rcard.is-right {
+  border-color: var(--correct);
+}
+.rcard.is-right::before {
+  background: var(--correct);
+}
+.rcard.is-wrong::before {
+  background: var(--miss);
+}
+.rcard.is-unanswered::before {
+  background: var(--line-strong);
+}
+@supports (color: color-mix(in srgb, red, blue)) {
+  .rcard.is-right {
+    border-color: color-mix(in srgb, var(--correct) 55%, var(--line));
+  }
+}
+.rhead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 42px;
+}
+.rnum {
+  flex: none;
+  display: grid;
+  place-items: center;
+  min-width: 40px;
+  height: 40px;
+  padding: 0 9px;
+  border: 2px solid var(--line);
+  border-radius: 13px;
+  background: var(--bg);
+  color: var(--text-2);
+  font: 700 16px 'Cinzel', Georgia, serif;
+  font-variant-numeric: tabular-nums;
+}
+@keyframes rbadge-pop {
+  0% {
+    transform: scale(0.82);
+    opacity: 0.4;
+  }
+  65% {
+    transform: scale(1.07);
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+.rbadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px 5px 9px;
+  border: 2px solid var(--line-strong);
+  border-radius: 999px;
+  color: var(--text-3);
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  animation: rbadge-pop 300ms var(--arcane-spring) both;
+}
+.rbadge.pending {
+  border-style: dashed;
+}
+.rbadge.right {
+  border-color: var(--correct);
+  background: var(--correct-soft);
+  color: var(--correct);
+}
+.rbadge.wrong {
+  border-color: var(--miss);
+  background: var(--miss-soft);
+  color: var(--miss);
+}
+.rbadge.unanswered {
+  background: var(--sunken);
+  color: var(--text-2);
+}
+.rcard .acts {
+  margin-left: auto;
+  gap: 4px;
+}
+.rcard .act {
+  width: 44px;
+  height: 44px;
+}
+
+.rblock {
+  display: grid;
+  gap: 9px;
+}
+.rlabel {
+  color: var(--text-3);
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+}
+.rlabel.pick {
+  color: var(--correct);
+}
+.ropts {
+  display: grid;
+  grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr));
+  gap: 10px;
+  max-width: calc(var(--n, 4) * 72px);
+}
+.rbubble {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  max-width: 52px;
+  aspect-ratio: 1;
+  justify-self: center;
+  padding: 0;
+  border: 2px solid var(--ring);
+  border-radius: 50%;
+  background: var(--bg);
+  color: var(--text-3);
+  font: 700 16px 'Cinzel', Georgia, serif;
+  transition:
+    transform 180ms var(--arcane-spring),
+    background 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease,
+    box-shadow 200ms ease,
+    opacity 200ms ease;
+}
+/* The submitted answer keeps the exact look of a chosen answer in the test. */
+.rbubble.mine {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+  box-shadow: 0 2px 0 var(--arcane-gold-dark);
+}
+.ropts.mine .rbubble:not(.mine) {
+  opacity: 0.4;
+}
+button.rbubble {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+button.rbubble:active {
+  transform: scale(0.9);
+}
+button.rbubble.pick:not(.on) {
+  border-color: color-mix(in srgb, var(--correct) 38%, var(--ring));
+}
+.rbubble.pick.on {
+  border-color: var(--correct);
+  background: var(--correct);
+  color: var(--on-correct);
+  box-shadow: 0 0 0 3px var(--correct-soft), 0 0 18px var(--correct-glow);
+  animation: answer-pop 280ms cubic-bezier(0.2, 1.35, 0.4, 1) both;
+}
+.rnote {
+  color: var(--text-3);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+.rcard .att {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 0 0;
+  border-top: 2px dashed var(--line);
+}
+
+.viewer-note {
+  margin: 0;
+  color: var(--text);
+  font-size: 16px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.viewer-draw {
+  display: grid;
+  place-items: center;
+  padding: 4px 0 8px;
+}
+.viewer-draw .dthumb-svg {
+  border: 2px solid var(--line-strong);
+  border-radius: 10px;
+  max-width: 100%;
+  height: auto;
+}
+
+@media (max-width: 340px) {
+  .qcard .row-main,
+  .rcard {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+  .rstats {
+    gap: 6px;
+  }
+  .rstats b {
+    font-size: 18px;
+  }
+}
+
+
+/* ---------------------- intentional text selection ---------------------- */
+/* Interface copy/selection handles are disabled for touch-first navigation.
+   Restore selection only where the user writes or where saved notes are shown. */
+html,
+body,
+#root,
+#root * {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+#root input,
+#root textarea,
+#root [contenteditable="true"],
+#root .note-text,
+#root .viewer-note,
+#root [data-selectable-text] {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+}
+
+/* Clear, compact actions for adding study material during post-test review. */
+.rtools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: -4px;
+}
+.rtool {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 0 11px;
+  border: 1px solid var(--line-strong);
+  border-radius: 11px;
+  background: var(--bg);
+  color: var(--text-2);
+  font: 700 12.5px var(--font);
+  transition: background 160ms ease, border-color 160ms ease, color 160ms ease, transform 180ms var(--arcane-spring);
+}
+.rtool:active {
+  transform: scale(0.97);
+  background: var(--press);
+}
+.rtool.has {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+
+/* --------------------- fast tome loading and sheet motion --------------------- */
+
+/* Render the first screenful as realistic question placeholders while IndexedDB loads. */
+.question-skeleton-list {
+  display: grid;
+  gap: 12px;
+  padding: 10px 14px 24px;
+}
+.question-skeleton-card {
+  padding: 14px;
+  border: 2px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: 0 3px 0 var(--arcane-shadow);
+}
+.question-skeleton-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 42px;
+}
+.question-skeleton-shape {
+  display: block;
+  flex: none;
+  background: linear-gradient(100deg, var(--track) 18%, var(--surface) 48%, var(--track) 78%);
+  background-size: 220% 100%;
+  animation: question-skeleton-shimmer 1.25s ease-in-out infinite;
+}
+.question-skeleton-title {
+  width: 112px;
+  height: 13px;
+  margin: 2px 6px;
+  border-radius: 99px;
+}
+.question-skeleton-subtitle {
+  width: 68px;
+  height: 9px;
+  margin: 3px 6px;
+  border-radius: 99px;
+  opacity: .7;
+}
+.question-skeleton-number {
+  width: 40px;
+  height: 40px;
+  border-radius: 13px;
+}
+.question-skeleton-label {
+  width: min(34%, 116px);
+  height: 11px;
+  border-radius: 99px;
+}
+.question-skeleton-action {
+  width: 32px;
+  height: 32px;
+  margin-left: auto;
+  border-radius: 10px;
+}
+.question-skeleton-action + .question-skeleton-action {
+  margin-left: -5px;
+}
+.question-skeleton-choices {
+  display: flex;
+  gap: 10px;
+  margin-top: 14px;
+}
+.question-skeleton-choice {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+}
+.question-skeleton-card:nth-child(2) .question-skeleton-shape { animation-delay: -180ms; }
+.question-skeleton-card:nth-child(3) .question-skeleton-shape { animation-delay: -360ms; }
+.question-skeleton-card:nth-child(4) .question-skeleton-shape { animation-delay: -540ms; }
+.question-skeleton-card:nth-child(5) .question-skeleton-shape { animation-delay: -720ms; }
+.question-skeleton-card:nth-child(6) .question-skeleton-shape { animation-delay: -900ms; }
+@keyframes question-skeleton-shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: -120% 0; }
+}
+.rows-load-sentinel {
+  height: 1px;
+  pointer-events: none;
+}
+
+/* The backdrop stays fixed. Only the sheet follows the keyboard, using a compositor
+   translation; its own max-height tracks the remaining space so the body can scroll. */
+.scrim.sheet .dialog {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  margin: 0 auto;
+  translate: 0 calc(0px - var(--ime-bottom-inset, var(--popup-bottom-inset, 0px)));
+  max-height: min(90dvh, calc(100% - var(--ime-bottom-inset, var(--popup-bottom-inset, 0px)) - max(var(--safe-top), var(--popup-top-inset, 0px)) - 12px));
+  will-change: translate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .question-skeleton-shape {
+    animation: none;
+  }
+}
+
+/* ---------------------------- tome ribbon scrollbar ---------------------------- */
+html.has-tome-ribbon {
+  scrollbar-width: none;
+}
+html.has-tome-ribbon::-webkit-scrollbar {
+  display: none;
+}
+html.has-tome-ribbon .rows {
+  padding-right: 46px;
+}
+
+.tome-ribbon {
+  position: fixed;
+  z-index: 4;
+  right: max(2px, env(safe-area-inset-right, 0px), var(--safe-area-inset-right, 0px));
+  width: 40px;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: pointer;
+}
+.tome-ribbon[hidden] {
+  display: none;
+}
+
+.tome-ribbon::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 13px;
+  width: 10px;
+  border: 2px solid #4A3D82;
+  border-radius: 8px;
+  background: repeating-linear-gradient(#120D2B 0 10px, #6A579F 10px 12px);
+}
+.tome-ribbon-thumb {
+  position: absolute;
+  top: 0;
+  left: 5px;
+  width: 30px;
+  height: 84px;
+  filter: drop-shadow(0 4px 0 #120D2B);
+  cursor: grab;
+  will-change: transform;
+}
+.tome-ribbon-cloth {
+  position: absolute;
+  inset: 0;
+  background: #A87A1E;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 84%, 0 100%);
+}
+.tome-ribbon-cloth::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  background: #E3B04B;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 83%, 0 100%);
+}
+.tome-ribbon-gem {
+  position: absolute;
+  z-index: 1;
+  left: 8px;
+  top: 26px;
+  width: 14px;
+  height: 14px;
+  transform: rotate(45deg);
+  border: 2px solid #2A1E3F;
+  background: #3A2E6B;
+}
+.tome-ribbon-flag {
+  position: absolute;
+  right: 42px;
+  top: 18px;
+  padding: 7px 12px;
+  border: 2px solid #E3B04B;
+  border-radius: 12px;
+  background: #2A2150;
+  color: #E3B04B;
+  font: 700 17px 'Cinzel', Georgia, serif;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateX(8px);
+  transition: opacity .15s ease, transform .15s ease;
+  pointer-events: none;
+}
+.tome-ribbon.drag .tome-ribbon-flag {
+  opacity: 1;
+  transform: translateX(0);
+}
+.tome-ribbon.drag .tome-ribbon-thumb {
+  cursor: grabbing;
+}
+.tome-ribbon.drag .tome-ribbon-gem {
+  background: #F4E6C8;
+  box-shadow: 0 0 12px 3px #F4E6C8;
+}
+.tome-ribbon:focus-visible {
+  outline: 2px solid #E3B04B;
+  outline-offset: 2px;
+  border-radius: 12px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tome-ribbon-flag {
+    transition: none;
+  }
+}
+

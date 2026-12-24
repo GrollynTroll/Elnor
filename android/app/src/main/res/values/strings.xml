@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Elnora</string>
+    <string name="title_activity_main">Elnora</string>
+    <string name="package_name">com.elnora.answerbook</string>
+    <string name="custom_url_scheme">com.elnora.answerbook</string>
+</resources>

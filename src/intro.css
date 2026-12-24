@@ -1,0 +1,263 @@
+/* Elnora startup intro and compact home brand lockup. */
+.home-brand-lockup {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.home-brand-mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: 13px;
+  background: var(--surface);
+}
+
+.home-brand-mark img {
+  display: block;
+  width: 44px;
+  height: 44px;
+  /* The dot and long arms pull the visual mass right; bias the mark slightly left. */
+  transform: translateX(-1.5px);
+}
+
+.home-brand-copy {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.app-title {
+  font-family: 'Nunito', system-ui, sans-serif;
+  font-size: 23px;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: 0.14em;
+}
+
+.home-sub {
+  font-size: 12px;
+  line-height: 1.2;
+  color: var(--text-3);
+  letter-spacing: 0.015em;
+}
+
+/* Keep the landing target hidden until the intro overlay has completely left. */
+html.elnora-intro-active .home-brand-mark img {
+  opacity: 0;
+}
+
+.intro-overlay {
+  position: fixed;
+  z-index: 10000;
+  inset: 0;
+  overflow: hidden;
+  isolation: isolate;
+  touch-action: manipulation;
+  user-select: none;
+  transition: opacity 260ms ease;
+}
+
+.intro-overlay.is-leaving {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.intro-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--bg);
+  transition: opacity 620ms cubic-bezier(.6, 0, .8, 1);
+}
+
+.is-handoff .intro-backdrop,
+.is-leaving .intro-backdrop {
+  opacity: 0;
+}
+
+/* 204px is 20% smaller than the previous 256px mark, with the same viewBox. */
+.intro-flight-mark {
+  position: fixed;
+  z-index: 2;
+  top: 50%;
+  left: 50%;
+  width: min(204px, 57vw);
+  height: auto;
+  overflow: visible;
+  fill: var(--text);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.intro-dots {
+  transform: translateX(20px);
+}
+
+.intro-line {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 32;
+  stroke-linecap: round;
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: 1;
+  opacity: 0;
+}
+
+.intro-answer {
+  fill: var(--accent);
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(0);
+}
+
+.intro-copy {
+  position: absolute;
+  top: calc(50% + 108px);
+  width: 100%;
+  text-align: center;
+  pointer-events: none;
+  transition: opacity 220ms ease;
+}
+
+.is-handoff .intro-copy,
+.is-leaving .intro-copy,
+.is-handoff .intro-skip,
+.is-leaving .intro-skip {
+  opacity: 0;
+}
+
+.intro-wordmark {
+  display: block;
+  width: min(212px, 70vw);
+  margin: 0 auto 13px;
+  overflow: visible;
+  fill: var(--text);
+}
+
+.intro-wordmark path,
+.intro-tagline {
+  opacity: 0;
+}
+
+.intro-tagline {
+  padding-left: 0.2em;
+  color: var(--text-2);
+  font-family: 'Nunito', system-ui, sans-serif;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+}
+
+.intro-skip {
+  position: absolute;
+  left: 50%;
+  bottom: max(22px, calc(env(safe-area-inset-bottom, 0px) + 16px));
+  min-width: 72px;
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  color: var(--text-3);
+  font-family: 'Nunito', system-ui, sans-serif;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  transform: translateX(-50%);
+  opacity: 0.72;
+}
+
+.intro-skip:active {
+  opacity: 1;
+}
+
+/* Motion begins as soon as React commits the first frame, not after splash exit. */
+:is(.is-playing, .is-handoff, .is-leaving) .intro-dots {
+  animation: intro-centre 420ms cubic-bezier(.25, .7, .25, 1) 120ms forwards;
+}
+
+:is(.is-playing, .is-handoff, .is-leaving) .intro-arm {
+  animation: intro-draw 460ms cubic-bezier(.2, .8, .2, 1) 220ms forwards;
+}
+
+:is(.is-playing, .is-handoff, .is-leaving) .intro-curve {
+  animation: intro-draw 460ms cubic-bezier(.25, .75, .2, 1) 680ms forwards;
+}
+
+:is(.is-playing, .is-handoff, .is-leaving) .intro-answer {
+  animation: intro-pop 360ms cubic-bezier(.2, .8, .2, 1) 1080ms forwards;
+}
+
+:is(.is-playing, .is-handoff, .is-leaving) .intro-wordmark path {
+  animation: intro-fade 380ms cubic-bezier(.2, .7, .2, 1) forwards;
+}
+
+:is(.is-playing, .is-handoff, .is-leaving) .intro-tagline {
+  animation: intro-fade 380ms cubic-bezier(.2, .7, .2, 1) 1630ms forwards;
+}
+
+/* Still frame for reduced motion and calm mode. */
+.intro-overlay.is-still * {
+  animation: none !important;
+}
+
+.is-still .intro-dots {
+  transform: none;
+}
+
+.is-still .intro-line {
+  stroke-dashoffset: 0;
+  opacity: 1;
+}
+
+.is-still .intro-answer {
+  transform: none;
+}
+
+.is-still .intro-wordmark path,
+.is-still .intro-tagline {
+  opacity: 1;
+}
+
+@keyframes intro-centre {
+  to { transform: translateX(0); }
+}
+
+@keyframes intro-draw {
+  0% { stroke-dashoffset: 1; opacity: 0; }
+  10% { opacity: 1; }
+  100% { stroke-dashoffset: 0; opacity: 1; }
+}
+
+@keyframes intro-pop {
+  from { opacity: 0; transform: scale(.72); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes intro-fade {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-height: 560px) {
+  .intro-copy {
+    top: calc(50% + 90px);
+  }
+
+  .intro-tagline {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro-overlay,
+  .intro-backdrop,
+  .intro-copy {
+    transition-duration: .01ms !important;
+  }
+}

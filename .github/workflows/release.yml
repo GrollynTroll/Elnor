@@ -27,12 +27,16 @@ jobs:
 
       - name: Set version code
         run: |
-          VERSION_CODE="100${GITHUB_RUN_NUMBER}"
+          # Stays above the last build of the old repository (100119), so updates install.
+          VERSION_CODE=$((100200 + GITHUB_RUN_NUMBER))
           echo "VERSION_CODE=$VERSION_CODE" >> "$GITHUB_ENV"
           sed -i -E "s/versionCode[ =]+[0-9]+/versionCode $VERSION_CODE/" android/app/build.gradle
           grep -q "versionCode $VERSION_CODE" android/app/build.gradle
 
-      - run: npm ci
+      - name: Use the shipped interface
+        run: cp app-ui/interface.html index.html
+
+      - run: npm install --no-audit --no-fund
       - run: npm run typecheck
       - run: npm test
 
@@ -64,4 +68,4 @@ jobs:
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" "Elnor-$GITHUB_REF_NAME.apk" --title "Elnora $GITHUB_REF_NAME" --generate-notes
+        run: gh release create "build-$VERSION_CODE" "Elnor-$GITHUB_REF_NAME.apk" --target "$GITHUB_SHA" --title "Elnora $GITHUB_REF_NAME" --generate-notes --latest

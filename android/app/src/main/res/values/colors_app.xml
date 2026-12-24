@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Elnora palette. "night" means Elnora Dark: MainActivity sets the app night mode
+         from the theme saved inside Elnora, not from the Android system setting. -->
+    <color name="splash_bg">#FFFFED</color>
+    <color name="intro_bg">#FFFFED</color>
+    <color name="intro_mark">#10291C</color>
+    <color name="intro_accent">#1F6B45</color>
+    <!-- Manifest launch colors (Android 11 and older use the runtime theme instead).
+         From Android 12, values-v31 and values-night-v31 follow the app night mode, which the
+         system also uses for the splash it draws when the app returns from the background. -->
+    <color name="launch_bg">#1B1533</color>
+    <color name="launch_mark">#F4E6C8</color>
+    <color name="elnora_bg_light">#FFFFED</color>
+    <color name="elnora_mark_light">#10291C</color>
+    <color name="elnora_bg_dark">#1B1533</color>
+    <color name="elnora_mark_dark">#F4E6C8</color>
+</resources>

@@ -1,0 +1,269 @@
+/* Drawing editor refinements. Keep all colours and spacing tied to app tokens. */
+
+/* The thumbnail must stay at the trailing edge even when it is the only item. */
+.dthumb {
+  margin-left: auto;
+  min-width: 44px;
+  background: #FFFFFF;
+}
+.dthumb-svg {
+  display: block;
+  background: #FFFFFF;
+}
+
+/* Give the note and drawing preview distinct, non-overlapping touch regions. */
+.att {
+  gap: 16px;
+}
+.note {
+  padding-right: 4px;
+}
+
+/* Zoom controls are a separate strip; they never cover drawing space. */
+.zoom-controls {
+  flex: none;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 12px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+.zoom-group {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.zoom-controls .zoom-step {
+  width: 36px;
+  height: 36px;
+}
+.zoom-value {
+  min-width: 50px;
+  text-align: center;
+  color: var(--text-2);
+  font-size: 12.5px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.zoom-lock {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 104px;
+  padding: 0 10px;
+  border-radius: 12px;
+  color: var(--text-2);
+  font-size: 12.5px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.zoom-lock.on {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.zoom-lock:active:not(:disabled) {
+  background: var(--press);
+}
+
+/* The page is positioned in fitted-page coordinates; scale and pan never
+   touch stored strokes or text coordinates. */
+.draw-stage {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  touch-action: none;
+}
+.page-positioner {
+  position: absolute;
+  width: max-content;
+  height: max-content;
+  will-change: transform;
+}
+.page {
+  display: block;
+  transform-origin: top left;
+  transition: none;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Keep active-text editing controls compact and consistent with Elnora fields. */
+.text-entry {
+  position: fixed;
+  z-index: 60;
+  left: 8px;
+  right: 8px;
+  bottom: var(--text-entry-rest-bottom, 104px);
+  width: auto;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 2px 5px;
+  border-bottom: 1px solid var(--line);
+}
+
+.draw-screen[data-ime-visible="true"] .text-entry {
+  bottom: calc(var(--ime-bottom-inset, 0px) + 8px);
+}
+
+.text-entry .input {
+  flex: 1;
+  min-width: 0;
+  height: 38px;
+  padding: 0 10px;
+  font-size: 14px;
+}
+.text-entry .btn {
+  flex: none;
+  height: 36px;
+  padding: 0 12px;
+}
+.text-size-controls {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0;
+  color: var(--text-2);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.text-size-controls > span {
+  min-width: 24px;
+  text-align: center;
+}
+.text-entry .text-size-step {
+  width: 30px;
+  height: 34px;
+}
+
+/* Recent text objects are horizontally scrollable so the canvas and toolbar
+   retain their layout even on narrow phones. */
+.recent-texts {
+  min-width: 0;
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 2px;
+  border-bottom: 1px solid var(--line);
+}
+.recent-text-heading {
+  flex: none;
+  color: var(--text-3);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+.recent-text-list {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.recent-text-list::-webkit-scrollbar {
+  display: none;
+}
+.recent-empty {
+  color: var(--text-3);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.recent-chip {
+  flex: none;
+  max-width: min(280px, 82vw);
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 3px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--bg);
+}
+.recent-chip.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.recent-chip-title {
+  display: block;
+  max-width: 112px;
+  min-width: 32px;
+  overflow: hidden;
+  padding: 4px 5px;
+  border: 0;
+  background: transparent;
+  color: var(--text-2);
+  font-size: 12px;
+  font-weight: 700;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.recent-chip-actions {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+}
+.recent-chip-actions button {
+  min-height: 27px;
+  padding: 0 7px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 800;
+}
+.recent-chip-actions button:active {
+  background: var(--press);
+}
+.recent-chip-actions button.danger {
+  color: var(--danger);
+}
+
+@media (max-width: 380px) {
+  .zoom-controls {
+    gap: 4px;
+    padding: 0 6px;
+  }
+  .zoom-controls .zoom-step {
+    width: 32px;
+    height: 34px;
+  }
+  .zoom-lock {
+    min-width: 40px;
+    padding: 0 8px;
+  }
+  .zoom-lock span {
+    display: none;
+  }
+  .text-entry {
+    gap: 3px;
+  }
+  .text-entry .input {
+    padding: 0 7px;
+  }
+  .text-entry .btn {
+    padding: 0 9px;
+  }
+  .recent-texts {
+    gap: 6px;
+  }
+  .recent-chip-title {
+    max-width: 84px;
+  }
+}
