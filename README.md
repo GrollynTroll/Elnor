@@ -8,20 +8,20 @@
 
 <h4 align="center">An Android app for making tests and filling in your answers.</h4>
 
-**Table of Contents**
-
-- [What you can do](#what-you-can-do)
-- [How it works](#how-it-works)
-- [Install](#install)
-- [Security](#security)
-- [License](#license)
-
 <p align="center">
   <a href="https://github.com/GrollynTroll/Elnor/releases/latest"><img src="https://img.shields.io/github/v/release/GrollynTroll/Elnor?color=E3B04B&labelColor=1B1533" alt="Latest release"></a>
   <a href="https://github.com/GrollynTroll/Elnor/actions/workflows/ci.yml"><img src="https://github.com/GrollynTroll/Elnor/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
   <img src="https://img.shields.io/badge/platform-Android-E3B04B?labelColor=1B1533" alt="Platform: Android">
   <img src="https://img.shields.io/badge/works-offline-E3B04B?labelColor=1B1533" alt="Works offline">
 </p>
+
+## Table of Contents
+
+- [What you can do](#what-you-can-do)
+- [How it works](#how-it-works)
+- [Install](#install)
+- [Security](#security)
+- [License](#license)
 
 ## What you can do
 
@@ -42,7 +42,8 @@
 1. Download the APK from [**Releases**](https://github.com/GrollynTroll/Elnor/releases/latest).
 2. Open it on your Android phone.
 
-<sub>⚠️ Google Play Protect may warn you during installation. This is common for apps installed from outside the Play Store, because Google may not recognize the app or its developer. Only install the APK from this repository's Releases page.</sub>
+> [!WARNING]
+> Google Play Protect may warn you during installation. This is common for apps installed from outside the Play Store, because Google may not recognize the app or its developer. Only install the APK from this repository's Releases page.
 
 ## Security
 
