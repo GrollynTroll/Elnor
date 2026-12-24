@@ -15,14 +15,12 @@
   <img src="https://img.shields.io/badge/works-offline-E3B04B?labelColor=1B1533" alt="Works offline">
 </p>
 
-<p align="center">
-  <a href="#what-you-can-do">What you can do</a> |
-  <a href="#install">Install</a> |
-  <a href="#how-to-build">How to build</a> |
-  <a href="#built-with">Built with</a> |
-  <a href="#security">Security</a> |
-  <a href="#license">License</a>
-</p>
+- [What you can do](#what-you-can-do)
+- [Install](#install)
+- [How to build](#how-to-build)
+- [Built with](#built-with)
+- [Security](#security)
+- [License](#license)
 
 ## What you can do
 
