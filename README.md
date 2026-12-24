@@ -6,7 +6,7 @@
   <br>
 </h1>
 
-<h4 align="center">A digital answer booklet and tome-based test maker for Android.</h4>
+<h4 align="center">An Android app for making tests and filling in your answers.</h4>
 
 <p align="center">
   <a href="https://github.com/GrollynTroll/Elnor/releases/latest"><img src="https://img.shields.io/github/v/release/GrollynTroll/Elnor?color=E3B04B&labelColor=1B1533" alt="Latest release"></a>
@@ -16,29 +16,20 @@
 </p>
 
 <p align="center">
-  <a href="#features">Features</a> |
+  <a href="#what-you-can-do">What you can do</a> |
   <a href="#install">Install</a> |
   <a href="#how-to-build">How to build</a> |
   <a href="#built-with">Built with</a> |
-  <a href="#releasing">Releasing</a> |
   <a href="#security">Security</a> |
   <a href="#license">License</a>
 </p>
 
-Forge a tome with a name, emblem, question count and answer-option count, then give each question an answer, a text note and a drawing.
+## What you can do
 
-> [!IMPORTANT]
-> Everything is stored **on your device**. Elnora works offline.
-
-## Features
-
-| What | Details |
-|---|---|
-| 📖 Tomes | Choose a name, emblem, question count and answer-option count |
-| ✅ Answers | Give each question an answer |
-| 📝 Notes | Add a text note to any question |
-| ✏️ Drawings | Draw on each question |
-| 📴 Offline | All data stays on the device |
+- Make a test with its own name and icon.
+- Choose how many questions it has and how many answer options each one gets.
+- Mark your answers, type notes and draw on any question.
+- Use it without internet. Everything is saved on your phone.
 
 ## Install
 
@@ -56,30 +47,7 @@ npm run build   # typecheck and production build
 
 ## Built with
 
-| Piece | Used |
-|---|---|
-| App shell | Capacitor |
-| Interface | React, TypeScript, lucide-react |
-| Build | Vite |
-| Drawing | [perfect-freehand](https://github.com/steveruizok/perfect-freehand) |
-| Storage | idb |
-
-## Releasing
-
-```bash
-git tag v1.0.0   # use the new version number
-git push origin v1.0.0
-```
-
-The release workflow tests, builds, signs and publishes the APK. It needs these Actions secrets:
-
-- `ELNOR_KEYSTORE_BASE64`
-- `ELNOR_KEYSTORE_PASSWORD`
-- `ELNOR_KEY_ALIAS`
-- `ELNOR_KEY_PASSWORD`
-
-> [!WARNING]
-> Keep a backup of the signing key. Updates only install over an app signed with the same key.
+Elnora is written in TypeScript with React and Vite, and Capacitor turns it into an Android app. Drawing uses [perfect-freehand](https://github.com/steveruizok/perfect-freehand), storage uses idb and the icons come from Lucide.
 
 ## Security
 
