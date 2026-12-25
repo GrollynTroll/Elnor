@@ -102,9 +102,16 @@ export function Results({ folderId }: { folderId: string }) {
     // Make sure the question is in the list, then bring it to the middle of the screen.
     setFilter('all');
     window.requestAnimationFrame(() => {
-      const target = document.querySelector<HTMLElement>(`[data-rq="${stats.firstTodo}"]`);
-      const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      target?.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' });
+      // Off-screen cards only have an estimated height. Render them all for two frames so
+      // the browser remembers the real sizes, otherwise a long jump lands in the wrong place.
+      const list = document.querySelector('.rcards');
+      list?.classList.add('measure');
+      window.requestAnimationFrame(() => window.requestAnimationFrame(() => {
+        list?.classList.remove('measure');
+        const target = document.querySelector<HTMLElement>(`[data-rq="${stats.firstTodo}"]`);
+        const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        target?.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' });
+      }));
     });
   };
 

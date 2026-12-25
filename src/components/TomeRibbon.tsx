@@ -52,29 +52,23 @@ export function TomeRibbon() {
       // (or the nearest row if the centre falls in a gap).
       const thumbBounds = thumb.getBoundingClientRect();
       const markerY = thumbBounds.top + thumbBounds.height / 2;
-      let current: HTMLElement | undefined;
-      let nearestDistance = Number.POSITIVE_INFINITY;
-
-      for (const row of rows) {
-        const bounds = row.getBoundingClientRect();
-        const distance =
-          markerY < bounds.top ? bounds.top - markerY :
-          markerY > bounds.bottom ? markerY - bounds.bottom :
-          0;
-
-        if (distance < nearestDistance) {
-          nearestDistance = distance;
-          current = row;
-          if (distance === 0) break;
-        }
+      // Rows are in page order, so binary search instead of measuring every one.
+      let low = 0;
+      let high = rows.length - 1;
+      while (low < high) {
+        const mid = (low + high) >> 1;
+        if (rows[mid].getBoundingClientRect().bottom < markerY) low = mid + 1;
+        else high = mid;
       }
+      // If the centre falls in a gap, pick whichever neighbour is closer.
+      if (low > 0 && markerY - rows[low - 1].getBoundingClientRect().bottom < rows[low].getBoundingClientRect().top - markerY) low--;
 
-      const question = current?.dataset.q;
-      flag.textContent = question ? `No. ${question}` : '';
-      ribbon.setAttribute(
-        'aria-valuetext',
-        question ? `Question ${question}` : `${Math.round(progress * 100)} percent through tome`,
-      );
+      const question = rows[low].dataset.q;
+      const label = `No. ${question}`;
+      // Only write when it changes. The MutationObserver below watches the whole body,
+      // so rewriting the same text would schedule another update on every frame, forever.
+      if (flag.textContent !== label) flag.textContent = label;
+      ribbon.setAttribute('aria-valuetext', `Question ${question}`);
     };
 
     const scheduleUpdate = () => {
