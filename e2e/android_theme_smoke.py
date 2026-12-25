@@ -74,8 +74,10 @@ def assert_library_content(path: Path) -> dict[str, float]:
         "gold_content_ratio": round(gold / max(1, len(pixels)), 4),
     }
     print(f"Library content assertion: {json.dumps(result)}")
-    if result["bright_content_ratio"] < .01:
-        raise AssertionError(f"Library UI did not render; viewport only has background: {result}")
+    if result["bright_content_ratio"] < .035 or result["gold_content_ratio"] < .01:
+        raise AssertionError(
+            f"Library is still loading or its controls/text did not render: {result}"
+        )
     return result
 
 
@@ -100,6 +102,8 @@ def main() -> None:
     # Use Elnora's in-app back arrow. A system Back key can finish the
     # Android Activity and leave only its native green window behind.
     tap("Back to Library", (68, 132))
+    # FolderList reads the local database asynchronously after the route change.
+    time.sleep(5)
     library = screenshot("04-library-yuletide.png")
     library_stats = assert_green_canvas(library, "Library / Yuletide")
     library_content = assert_library_content(library)
