@@ -3,7 +3,7 @@ name: Release
 on:
   push:
     branches:
-      - 'v1.0.6'
+      - 'v1.0.7'
     tags:
       - 'v*'
 
