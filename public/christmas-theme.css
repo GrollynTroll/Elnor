@@ -25,3 +25,74 @@ html[data-theme=christmas] .updates-screen{
   min-height:100dvh;
 }
 /* Trigger emulator verification for the current Yuletide rendering. */
+/* Yuletide also replaces the hard-coded Arcane palette on Settings and Updates. */
+html[data-theme=christmas] .settings-screen,
+html[data-theme=christmas] .updates-screen{
+  color:var(--text);
+  background:transparent!important;
+}
+html[data-theme=christmas] .settings-screen>.bar,
+html[data-theme=christmas] .updates-screen>.bar{
+  background:transparent!important;
+}
+html[data-theme=christmas] .settings-screen .screen-title,
+html[data-theme=christmas] .updates-screen .screen-title,
+html[data-theme=christmas] .update-box h2{
+  color:var(--accent);
+}
+html[data-theme=christmas] .settings-screen .icon-btn,
+html[data-theme=christmas] .updates-screen .icon-btn{
+  color:var(--text-2);
+}
+html[data-theme=christmas] .settings-card{
+  background:var(--surface);
+  border-color:var(--line-strong);
+  box-shadow:0 4px var(--sunken);
+}
+html[data-theme=christmas] .settings-row{
+  color:var(--text);
+}
+html[data-theme=christmas] .settings-row small,
+html[data-theme=christmas] .settings-hint,
+html[data-theme=christmas] .update-box p{
+  color:var(--text-3);
+}
+html[data-theme=christmas] .settings-track{
+  background:var(--sunken);
+  border-color:var(--line-strong);
+}
+html[data-theme=christmas] .settings-row[aria-checked=true] .settings-track{
+  background:var(--accent-soft);
+  border-color:var(--accent);
+}
+html[data-theme=christmas] .settings-row[aria-checked=true] .settings-track i{
+  background:var(--accent);
+}
+html[data-theme=christmas] .settings-separator{
+  background:var(--line);
+}
+html[data-theme=christmas] .settings-label{
+  color:var(--accent);
+}
+html[data-theme=christmas] .settings-option{
+  color:var(--text-2);
+  background:var(--surface);
+  border-color:var(--line-strong);
+  box-shadow:0 3px var(--sunken);
+}
+html[data-theme=christmas] .settings-option.on{
+  color:#fff6e3;
+  background:#b92d36;
+  border-color:#f6c453;
+  box-shadow:0 3px #7d1620;
+}
+html[data-theme=christmas] .update-rune{
+  color:var(--accent);
+  background:var(--surface);
+  border-color:var(--accent);
+}
+html[data-theme=christmas] .update-button{
+  color:#fff6e3;
+  background:#b92d36;
+  box-shadow:0 4px #7d1620;
+}
