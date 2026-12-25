@@ -15,7 +15,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: android-yuletide-\${{ github.ref }}
+  group: android-yuletide-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
