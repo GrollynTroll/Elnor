@@ -1,6 +1,8 @@
 package com.elnora.answerbook;
 
 import android.app.UiModeManager;
+import android.content.ComponentName;
+import android.content.pm.PackageManager;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.graphics.Rect;
@@ -44,7 +46,7 @@ public class MainActivity extends BridgeActivity {
 
     private AppUpdater updater;
     private boolean lightTheme = false;
-    private boolean christmasTheme = false;
+    private boolean christmasTheme = true;
     /**
      * False only during a launch with no saved native theme (first run after install or update).
      * The system splash may not match then, so night mode is left alone until it is gone.
@@ -57,8 +59,8 @@ public class MainActivity extends BridgeActivity {
 
     private static String readAppTheme(Context context) {
         SharedPreferences prefs = context.getSharedPreferences(THEME_PREFS, MODE_PRIVATE);
-        String theme = prefs.getString(THEME_KEY, "dark");
-        return "light".equals(theme) || "christmas".equals(theme) ? theme : "dark";
+        String theme = prefs.getString(THEME_KEY, "christmas");
+        return "light".equals(theme) || "dark".equals(theme) ? theme : "christmas";
     }
 
     private static boolean readLightTheme(Context context) {
@@ -247,6 +249,35 @@ public class MainActivity extends BridgeActivity {
     public void onResume() {
         super.onResume();
         if (updater != null) updater.onResume();
+    }
+
+    /**
+     * Points the launcher at the icon for the current theme. Done when the app leaves the
+     * screen, because some launchers close an app whose icon changes while it is open.
+     */
+    private void syncLauncherIcon() {
+        String theme = readAppTheme(this);
+        String wanted = "light".equals(theme) ? "IconLight" : "dark".equals(theme) ? "IconDark" : "IconChristmas";
+        // Enable the new entry first, so there is never a moment without a launcher icon.
+        setIcon(wanted, true);
+        for (String name : new String[] {"IconChristmas", "IconDark", "IconLight"}) {
+            if (!name.equals(wanted)) setIcon(name, false);
+        }
+    }
+
+    private void setIcon(String name, boolean on) {
+        ComponentName component = new ComponentName(getPackageName(), "com.elnora.answerbook." + name);
+        int state = on ? PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+            : PackageManager.COMPONENT_ENABLED_STATE_DISABLED;
+        if (getPackageManager().getComponentEnabledSetting(component) != state) {
+            getPackageManager().setComponentEnabledSetting(component, state, PackageManager.DONT_KILL_APP);
+        }
+    }
+
+    @Override
+    public void onStop() {
+        super.onStop();
+        if (!isChangingConfigurations()) syncLauncherIcon();
     }
 
     /** Applies the saved Elnora theme to every native surface, now and for the next launch. */

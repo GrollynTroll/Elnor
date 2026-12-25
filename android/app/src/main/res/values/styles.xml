@@ -42,7 +42,7 @@
 
     <style name="AppTheme.NoActionBarLaunch.Christmas">
         <item name="windowSplashScreenBackground">@color/elnora_bg_christmas</item>
-        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_icon_dark</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_icon_christmas</item>
         <item name="android:windowBackground">@color/elnora_bg_christmas</item>
     </style>
 </resources>
