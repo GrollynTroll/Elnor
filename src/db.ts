@@ -429,6 +429,21 @@ export async function loadResults(folderId: string): Promise<ResultsData | null>
   };
 }
 
+/** Locks or unlocks the review of a completed test. */
+export async function setReviewLock(folderId: string, locked: boolean): Promise<SubmissionRec> {
+  const db = await getDb();
+  const tx = db.transaction('submissions', 'readwrite');
+  const submission = await tx.store.get(folderId);
+  if (!submission) {
+    await tx.done;
+    throw new Error('This test has not been completed yet.');
+  }
+  const next: SubmissionRec = { ...submission, reviewLocked: locked };
+  await tx.store.put(next);
+  await tx.done;
+  return next;
+}
+
 /**
  * Writes review-only study material. It requires a completed submission and
  * merges with any correct-answer choice already saved for this question.
@@ -444,6 +459,10 @@ async function updateReviewAnnotation(
   if (!submission) {
     await tx.done;
     throw new Error('This test has not been completed yet.');
+  }
+  if (submission.reviewLocked) {
+    await tx.done;
+    throw new Error('This review is locked.');
   }
   if (!Number.isInteger(q) || q < 1 || q > submission.questionCount) {
     await tx.done;
@@ -495,6 +514,10 @@ export async function setReviewAnswer(folderId: string, q: number, correct: numb
   if (!submission) {
     await tx.done;
     throw new Error('This test has not been completed yet.');
+  }
+  if (submission.reviewLocked) {
+    await tx.done;
+    throw new Error('This review is locked.');
   }
   if (!Number.isInteger(q) || q < 1 || q > submission.questionCount) {
     await tx.done;

@@ -1,8 +1,9 @@
 import { memo, useCallback, useMemo, useState, type CSSProperties } from 'react';
-import { ArrowLeft, Check, CircleDashed, FileText, Minus, PencilLine, X } from 'lucide-react';
+import { ArrowLeft, Check, CircleDashed, FileText, Lock, Minus, PencilLine, Unlock, X } from 'lucide-react';
 import { useResults } from '../hooks';
 import { goHome } from '../nav';
 import { letter, letters, plural, reviewState, type DrawingData, type ReviewState } from '../model';
+import { ConfirmDialog, Dialog } from './Dialog';
 import { DrawingEditor } from './DrawingEditor';
 import { DrawingPreview } from './DrawingPreview';
 import { NoteEditor } from './NoteEditor';
@@ -31,10 +32,12 @@ const STATE_ICON: Record<ReviewState, typeof Check> = {
  * notes and drawings stay frozen; review edits are stored separately.
  */
 export function Results({ folderId }: { folderId: string }) {
-  const { state, reload, selectCorrect, saveReviewNote, deleteReviewNote, saveReviewDrawing, deleteReviewDrawing } = useResults(folderId);
+  const { state, reload, selectCorrect, saveReviewNote, deleteReviewNote, saveReviewDrawing, deleteReviewDrawing, setReviewLock } = useResults(folderId);
   const [filter, setFilter] = useState<Filter>('all');
   const [expanded, setExpanded] = useState<ReadonlySet<number>>(new Set());
   const [editor, setEditor] = useState<Editor>(null);
+  const [askUnlock, setAskUnlock] = useState(false);
+  const [viewQ, setViewQ] = useState<number | null>(null);
 
   const toggle = useCallback(
     (q: number) =>
@@ -142,6 +145,8 @@ export function Results({ folderId }: { folderId: string }) {
     );
   }
 
+  const locked = submission.reviewLocked === true;
+  const viewed = viewQ === null ? undefined : rows[viewQ - 1]?.drawing;
   const { folder } = data;
   const total = submission.questionCount;
   const pct = total ? (stats.reviewed / total) * 100 : 0;
@@ -162,7 +167,7 @@ export function Results({ folderId }: { folderId: string }) {
         <div className="bar-title">
           <span className="bar-main">{folder.name}</span>
           <span className="bar-sub">
-            Results · {stats.reviewed} / {total} reviewed
+            Results · {stats.reviewed} / {total} reviewed{locked ? ' · locked' : ''}
           </span>
         </div>
         <div
@@ -200,7 +205,7 @@ export function Results({ folderId }: { folderId: string }) {
           </li>
         </ul>
         {stats.firstTodo !== null ? (
-          <button className="btn filled rsummary-btn" type="button" onClick={jumpToNext}>
+          !locked && <button className="btn filled rsummary-btn" type="button" onClick={jumpToNext}>
             {stats.reviewed === 0 ? 'Start reviewing' : `Continue at question ${stats.firstTodo}`}
           </button>
         ) : (
@@ -208,6 +213,15 @@ export function Results({ folderId }: { folderId: string }) {
             Review complete: {stats.right} of {total} correct.
           </p>
         )}
+        {locked && (
+          <p className="rsummary-locked" role="status">
+            Review locked. Nothing can be changed by accident.
+          </p>
+        )}
+        <button className="btn text rsummary-lock" type="button" onClick={() => (locked ? setAskUnlock(true) : void setReviewLock(true))}>
+          {locked ? <Unlock size={17} aria-hidden="true" /> : <Lock size={17} aria-hidden="true" />}
+          {locked ? 'Unlock review' : 'Lock review'}
+        </button>
       </section>
 
       <div className="filters" role="tablist" aria-label="Filter results">
@@ -233,7 +247,9 @@ export function Results({ folderId }: { folderId: string }) {
               ? `All ${plural(total, 'question')} have a correct answer.`
               : filter === 'missed'
                 ? 'No reviewed question was answered wrongly or left blank.'
-                : 'Add a note or drawing to any question to save what you learned during review.'}
+                : locked
+                  ? 'Unlock the review to add notes or drawings.'
+                  : 'Add a note or drawing to any question to save what you learned during review.'}
           </p>
         </div>
       ) : (
@@ -254,6 +270,8 @@ export function Results({ folderId }: { folderId: string }) {
               onToggle={toggle}
               onNote={openNote}
               onDraw={openDraw}
+              locked={locked}
+              onView={setViewQ}
             />
           ))}
         </ol>
@@ -279,6 +297,35 @@ export function Results({ folderId }: { folderId: string }) {
           onClose={closeEditor}
         />
       )}
+      {askUnlock && (
+        <ConfirmDialog
+          title="Unlock this review?"
+          message="You will be able to change correct answers, notes and drawings again."
+          confirmLabel="Unlock"
+          cancelLabel="Keep locked"
+          onCancel={() => setAskUnlock(false)}
+          onConfirm={() => {
+            setAskUnlock(false);
+            void setReviewLock(false);
+          }}
+        />
+      )}
+      {viewed && (
+        <Dialog
+          title={`Drawing for question ${viewQ}`}
+          variant="sheet"
+          onClose={() => setViewQ(null)}
+          actions={
+            <button className="btn text accent" type="button" onClick={() => setViewQ(null)}>
+              Close
+            </button>
+          }
+        >
+          <div className="viewer-draw">
+            <DrawingPreview data={viewed} />
+          </div>
+        </Dialog>
+      )}
     </main>
   );
 }
@@ -297,9 +344,11 @@ interface CardProps {
   onToggle: (q: number) => void;
   onNote: (q: number) => void;
   onDraw: (q: number) => void;
+  locked: boolean;
+  onView: (q: number) => void;
 }
 
-const ResultCard = memo(function ResultCard({ q, index, optionCount, answer, correct, state, note, drawing, expanded, onSelect, onToggle, onNote, onDraw }: CardProps) {
+const ResultCard = memo(function ResultCard({ q, index, optionCount, answer, correct, state, note, drawing, expanded, onSelect, onToggle, onNote, onDraw, locked, onView }: CardProps) {
   const Icon = STATE_ICON[state];
   const options = letters(optionCount);
   const yours = answer === undefined ? 'not answered' : `option ${letter(answer)}`;
@@ -338,13 +387,14 @@ const ResultCard = memo(function ResultCard({ q, index, optionCount, answer, cor
               className={'rbubble pick' + (correct === i ? ' on' : '')}
               aria-pressed={correct === i}
               aria-label={`Question ${q}, mark option ${l} as correct`}
+              disabled={locked}
               onClick={() => onSelect(q, i)}
             >
               {correct === i ? <Check size={18} strokeWidth={3} aria-hidden="true" /> : l}
             </button>
           ))}
         </div>
-        {correct === undefined && <span className="rnote">Tap the right option once you know it.</span>}
+        {correct === undefined && <span className="rnote">{locked ? 'No correct answer marked.' : 'Tap the right option once you know it.'}</span>}
         {correct !== undefined && (
           <span className="rnote sr-only">
             Correct answer: option {letter(correct)}. Your answer: {yours}.
@@ -352,20 +402,20 @@ const ResultCard = memo(function ResultCard({ q, index, optionCount, answer, cor
         )}
       </div>
 
-      <div className="rtools" aria-label={`Study notes for question ${q}`}>
+      {!locked && <div className="rtools" aria-label={`Study notes for question ${q}`}>
         <button type="button" className={`rtool${note ? ' has' : ''}`} aria-label={note ? `Edit note for question ${q}` : `Add note for question ${q}`} onClick={() => onNote(q)}>
           <FileText size={16} aria-hidden="true" /> {note ? 'Edit note' : 'Add note'}
         </button>
         <button type="button" className={`rtool${drawing ? ' has' : ''}`} aria-label={drawing ? `Edit drawing for question ${q}` : `Add drawing for question ${q}`} onClick={() => onDraw(q)}>
           <PencilLine size={16} aria-hidden="true" /> {drawing ? 'Edit drawing' : 'Add drawing'}
         </button>
-      </div>
+      </div>}
 
       {(note || drawing) && (
         <div className="att">
           {note && <NoteText text={note} expanded={expanded} onToggle={() => onToggle(q)} />}
           {drawing && (
-            <button className="dthumb" aria-label={`Open drawing for question ${q}`} onClick={() => onDraw(q)}>
+            <button className="dthumb" aria-label={`Open drawing for question ${q}`} onClick={() => (locked ? onView(q) : onDraw(q))}>
               <DrawingPreview data={drawing} />
             </button>
           )}

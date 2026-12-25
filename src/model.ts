@@ -107,6 +107,8 @@ export interface SubmissionRec {
   answers: Record<number, number>;
   notes: Record<number, { text: string; updatedAt: number }>;
   drawings: Record<number, DrawingData>;
+  /** Set by the person to stop review edits until they unlock it. */
+  reviewLocked?: boolean;
 }
 
 /**

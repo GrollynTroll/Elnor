@@ -35,7 +35,7 @@
 1. Create a test and pick the number of questions and answer options.
 2. Mark your answers. You can add notes or drawings, and start an optional timer (the hourglass) that locks your answers when it runs out.
 3. Complete the test. Your submitted answers are then locked.
-4. Mark the correct answers as you learn them, and see what you got right or missed.
+4. Mark the correct answers as you learn them, and see what you got right or missed. Lock the review when you are done so nothing changes by accident.
 
 ## Install
 
