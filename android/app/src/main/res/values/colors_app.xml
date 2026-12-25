@@ -9,8 +9,8 @@
     <!-- Manifest launch colors (Android 11 and older use the runtime theme instead).
          From Android 12, values-v31 and values-night-v31 follow the app night mode, which the
          system also uses for the splash it draws when the app returns from the background. -->
-    <color name="launch_bg">#1B1533</color>
-    <color name="launch_mark">#F4E6C8</color>
+    <color name="launch_bg">#0F271E</color>
+    <color name="launch_mark">#FFFFFF</color>
     <color name="elnora_bg_light">#FFFFED</color>
     <color name="elnora_mark_light">#10291C</color>
     <color name="elnora_bg_dark">#1B1533</color>

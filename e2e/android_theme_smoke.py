@@ -68,13 +68,13 @@ def assert_library_content(path: Path) -> dict[str, float]:
     # Require the Elnora wordmark, shelf controls, and/or empty-state copy to
     # have painted in the upper half of the page.
     bright = sum(1 for r, g, b in pixels if r + g + b > 420)
-    gold = sum(1 for r, g, b in pixels if r > 150 and g > 90 and b < 140 and r > g * 1.1)
+    red = sum(1 for r, g, b in pixels if r > 150 and r > g * 1.6 and r > b * 1.4)
     result = {
         "bright_content_ratio": round(bright / max(1, len(pixels)), 4),
-        "gold_content_ratio": round(gold / max(1, len(pixels)), 4),
+        "red_content_ratio": round(red / max(1, len(pixels)), 4),
     }
     print(f"Library content assertion: {json.dumps(result)}")
-    if result["bright_content_ratio"] < .035 or result["gold_content_ratio"] < .01:
+    if result["bright_content_ratio"] < .035 or result["red_content_ratio"] < .01:
         raise AssertionError(
             f"Library is still loading or its controls/text did not render: {result}"
         )
