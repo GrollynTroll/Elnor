@@ -24,3 +24,4 @@ html[data-theme=christmas] .updates-screen{
   min-height:100vh;
   min-height:100dvh;
 }
+/* Trigger emulator verification for the current Yuletide rendering. */
