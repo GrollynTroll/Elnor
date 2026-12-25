@@ -14,5 +14,6 @@
     <color name="elnora_bg_light">#FFFFED</color>
     <color name="elnora_mark_light">#10291C</color>
     <color name="elnora_bg_dark">#1B1533</color>
+    <color name="elnora_bg_christmas">#0F271E</color>
     <color name="elnora_mark_dark">#F4E6C8</color>
 </resources>

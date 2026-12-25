@@ -44,6 +44,7 @@ public class MainActivity extends BridgeActivity {
 
     private AppUpdater updater;
     private boolean lightTheme = false;
+    private boolean christmasTheme = false;
     /**
      * False only during a launch with no saved native theme (first run after install or update).
      * The system splash may not match then, so night mode is left alone until it is gone.
@@ -54,9 +55,23 @@ public class MainActivity extends BridgeActivity {
     private Boolean lastImeVisible = null;
     private int navigationBarInsetPx = 0;
 
-    private static boolean readLightTheme(Context context) {
+    private static String readAppTheme(Context context) {
         SharedPreferences prefs = context.getSharedPreferences(THEME_PREFS, MODE_PRIVATE);
-        return "light".equals(prefs.getString(THEME_KEY, "dark"));
+        String theme = prefs.getString(THEME_KEY, "dark");
+        return "light".equals(theme) || "christmas".equals(theme) ? theme : "dark";
+    }
+
+    private static boolean readLightTheme(Context context) {
+        return "light".equals(readAppTheme(context));
+    }
+
+    private static boolean readChristmasTheme(Context context) {
+        return "christmas".equals(readAppTheme(context));
+    }
+
+    private int launchThemeResource() {
+        if (christmasTheme) return R.style.AppTheme_NoActionBarLaunch_Christmas;
+        return lightTheme ? R.style.AppTheme_NoActionBarLaunch_Light : R.style.AppTheme_NoActionBarLaunch_Dark;
     }
 
     @Override
@@ -71,8 +86,9 @@ public class MainActivity extends BridgeActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         lightTheme = readLightTheme(this);
+        christmasTheme = readChristmasTheme(this);
         themeKnownAtLaunch = getSharedPreferences(THEME_PREFS, MODE_PRIVATE).contains(THEME_KEY);
-        setTheme(lightTheme ? R.style.AppTheme_NoActionBarLaunch_Light : R.style.AppTheme_NoActionBarLaunch_Dark);
+        setTheme(launchThemeResource());
         // Must run before super.onCreate. Holds the native launch screen until the
         // WebView confirms that its already-running intro has reached a rendered frame.
         SplashScreen splash = SplashScreen.installSplashScreen(this);
@@ -169,10 +185,11 @@ public class MainActivity extends BridgeActivity {
         webView.addJavascriptInterface(new Object() {
             @JavascriptInterface
             public void setTheme(String theme) {
-                if (!"light".equals(theme) && !"dark".equals(theme)) return;
+                if (!"light".equals(theme) && !"dark".equals(theme) && !"christmas".equals(theme)) return;
                 runOnUiThread(() -> {
                     getSharedPreferences(THEME_PREFS, MODE_PRIVATE).edit().putString(THEME_KEY, theme).apply();
                     lightTheme = "light".equals(theme);
+                    christmasTheme = "christmas".equals(theme);
                     applyElnoraTheme();
                 });
             }
@@ -234,7 +251,9 @@ public class MainActivity extends BridgeActivity {
 
     /** Applies the saved Elnora theme to every native surface, now and for the next launch. */
     private void applyElnoraTheme() {
-        int background = ContextCompat.getColor(this, lightTheme ? R.color.elnora_bg_light : R.color.elnora_bg_dark);
+        int background = ContextCompat.getColor(this,
+            lightTheme ? R.color.elnora_bg_light :
+            christmasTheme ? R.color.elnora_bg_christmas : R.color.elnora_bg_dark);
         getWindow().setBackgroundDrawable(new ColorDrawable(background));
         getBridge().getWebView().setBackgroundColor(background);
 
@@ -256,7 +275,7 @@ public class MainActivity extends BridgeActivity {
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             getSplashScreen().setSplashScreenTheme(
-                lightTheme ? R.style.AppTheme_NoActionBarLaunch_Light : R.style.AppTheme_NoActionBarLaunch_Dark
+                launchThemeResource()
             );
         }
     }
