@@ -881,3 +881,33 @@ html.has-tome-ribbon .rows {
   }
 }
 
+
+.rsummary-locked {
+  margin: 0;
+  color: var(--text-2);
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+}
+.rsummary-lock {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  border: 2px solid var(--line-strong);
+}
+button.rbubble:disabled {
+  cursor: default;
+  transform: none;
+}
+button.rbubble.pick:disabled:not(.on) {
+  opacity: 0.4;
+}
+.viewer-draw .dthumb-svg {
+  width: 100%;
+  max-width: 420px;
+  height: auto;
+  max-height: 62vh;
+}

@@ -330,9 +330,27 @@ export function useResults(folderId: string) {
     [folderId, patchReview],
   );
 
+  const setReviewLock = useCallback(
+    async (locked: boolean) => {
+      try {
+        const submission = await db.setReviewLock(folderId, locked);
+        const current = ref.current;
+        if (current) {
+          ref.current = { ...current, submission };
+          setState({ status: 'ready', data: ref.current });
+        }
+        toast(locked ? 'Review locked' : 'Review unlocked');
+      } catch {
+        toast(locked ? 'Could not lock the review.' : 'Could not unlock the review.');
+      }
+    },
+    [folderId],
+  );
+
   return {
     state,
     reload: load,
+    setReviewLock,
     selectCorrect,
     saveReviewNote,
     deleteReviewNote,

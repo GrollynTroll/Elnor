@@ -19,6 +19,8 @@ type CheckState =
 const CURRENT_BUILD_CODE = Number(import.meta.env.VITE_ANDROID_VERSION_CODE || 0);
 
 const CHANGELOG = [
+  { version: '1.0.2', date: 'Dec 25, 2026', changes: ['Lock a review so its answers, notes and drawings cannot be changed by accident'] },
+  { version: '1.0.1', date: 'Dec 24, 2026', changes: ['The Update checker no longer reports the installed version as new'] },
   { version: '1.0.0', date: 'Dec 20, 2026', changes: ['A floating menu replaces the bottom tabs', 'Optional hourglass for each tome, with locked answers when the sand runs out', 'Settings and the Update checker arrive'] },
   { version: '0.4.0', date: 'Dec 19, 2026', changes: ['Forge sets the number of questions and answers for each tome', 'Edit setup shows exactly what would be removed'] },
   { version: '0.3.0', date: 'Dec 18, 2026', changes: ['Notes and pen sketches on every question', 'Filters for unanswered questions and questions with notes'] },
@@ -71,7 +73,7 @@ export function UpdateChecker({ onBack }: { onBack: () => void }) {
         ? 'You hold the latest edition.'
         : state.status === 'error'
           ? 'The archives are out of reach.'
-          : 'Version 1.0.0';
+          : 'Version 1.0.2';
   const subtitle = isChecking
     ? 'Checking the latest Elnora release on GitHub.'
     : hasUpdate
@@ -121,7 +123,7 @@ export function UpdateChecker({ onBack }: { onBack: () => void }) {
             <article className="settings-card log-card" key={entry.version}>
               <div className="log-heading">
                 <b>v{entry.version}</b>
-                {entry.version === '1.0.0' && <em>CURRENT</em>}
+                {entry.version === '1.0.2' && <em>CURRENT</em>}
                 <small>{entry.date}</small>
               </div>
               <ul>
