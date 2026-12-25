@@ -2,6 +2,8 @@ name: Release
 
 on:
   push:
+    branches:
+      - 'v1.0.5'
     tags:
       - 'v*'
 
