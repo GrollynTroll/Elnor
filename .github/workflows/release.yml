@@ -8,12 +8,17 @@ on:
       - 'v*'
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  release:
+  build:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    permissions:
+      contents: read
+    outputs:
+      version_code: ${{ steps.version.outputs.version_code }}
+      apk_sha256: ${{ steps.sign.outputs.apk_sha256 }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v6
@@ -33,10 +38,12 @@ jobs:
           gradle-version: '9.8.2'
 
       - name: Set version code
+        id: version
         run: |
           # Stays above the last build of the old repository (100119), so updates install.
           VERSION_CODE=$((100200 + GITHUB_RUN_NUMBER))
           echo "VERSION_CODE=$VERSION_CODE" >> "$GITHUB_ENV"
+          echo "version_code=$VERSION_CODE" >> "$GITHUB_OUTPUT"
           sed -i -E "s/versionCode[ =]+[0-9]+/versionCode $VERSION_CODE/" android/app/build.gradle
           grep -q "versionCode $VERSION_CODE" android/app/build.gradle
 
@@ -64,6 +71,7 @@ jobs:
         run: gradle --no-daemon clean assembleRelease
 
       - name: Sign APK
+        id: sign
         env:
           KEYSTORE_BASE64: ${{ secrets.ELNOR_KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.ELNOR_KEYSTORE_PASSWORD }}
@@ -76,6 +84,7 @@ jobs:
           "$BUILD_TOOLS/zipalign" -f 4 "$APK" "$RUNNER_TEMP/aligned.apk"
           "$BUILD_TOOLS/apksigner" sign --ks "$RUNNER_TEMP/release.jks" --ks-key-alias "$KEY_ALIAS" --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEY_PASSWORD --out "Elnor-$GITHUB_REF_NAME.apk" "$RUNNER_TEMP/aligned.apk"
           "$BUILD_TOOLS/apksigner" verify "Elnor-$GITHUB_REF_NAME.apk"
+          echo "apk_sha256=$(sha256sum "Elnor-$GITHUB_REF_NAME.apk" | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
 
       - name: Enable KVM
         run: |
@@ -105,6 +114,35 @@ jobs:
           path: emulator-artifacts/
           if-no-files-found: warn
           retention-days: 7
+
+      - name: Hand the signed APK to the publish job
+        uses: actions/upload-artifact@v7
+        with:
+          name: signed-release-apk
+          path: Elnor-${{ github.ref_name }}.apk
+          if-no-files-found: error
+          retention-days: 7
+          overwrite: true
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      GH_REPO: ${{ github.repository }}
+      VERSION_CODE: ${{ needs.build.outputs.version_code }}
+    steps:
+      - name: Download the signed APK
+        uses: actions/download-artifact@v8
+        with:
+          name: signed-release-apk
+
+      - name: Check the APK is the one that was signed
+        env:
+          APK_SHA256: ${{ needs.build.outputs.apk_sha256 }}
+        run: echo "$APK_SHA256  Elnor-$GITHUB_REF_NAME.apk" | sha256sum --check --strict
 
       - name: Publish release
         env:
