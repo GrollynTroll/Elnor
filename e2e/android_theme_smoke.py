@@ -35,45 +35,11 @@ def screenshot(name: str) -> Path:
     return path
 
 
-def hierarchy(name: str) -> ElementTree.Element | None:
-    # WebView accessibility trees can be slow to materialize; never let a dump
-    # block the emulator run indefinitely. Coordinate fallbacks remain available.
-    adb("shell", "uiautomator", "dump", "/sdcard/elnora-window.xml", check=False, timeout=6)
-    xml = adb("shell", "cat", "/sdcard/elnora-window.xml", check=False, timeout=4)
-    (OUT / name).write_text(xml, encoding="utf-8")
-    start = xml.find("<hierarchy")
-    end = xml.rfind("</hierarchy>")
-    if start < 0 or end < 0:
-        return None
-    return ElementTree.fromstring(xml[start:end + len("</hierarchy>")])
-
-
-def tap(label: str, fallback: tuple[int, int]) -> None:
-    for _ in range(3):
-        root = hierarchy(f"hierarchy-{re.sub('[^a-z]+', '-', label.lower())}.xml")
-        candidates = []
-        if root is not None:
-            for node in root.iter("node"):
-                value = (node.get("text", "") + " " + node.get("content-desc", "")).casefold()
-                bounds = re.fullmatch(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", node.get("bounds", ""))
-                if label.casefold() in value and bounds:
-                    x1, y1, x2, y2 = map(int, bounds.groups())
-                    if x2 > x1 and y2 > y1:
-                        candidates.append((node.get("clickable") == "true",
-                                           (x1 + x2) // 2, (y1 + y2) // 2, value.strip()))
-        if candidates:
-            candidates.sort(key=lambda c: c[0], reverse=True)
-            _, x, y, value = candidates[0]
-            print(f"Tap {label!r} using accessibility node {value!r} at {x},{y}")
-        else:
-            x, y = fallback
-            print(f"No accessibility node for {label!r}; use known 720x1600 position {x},{y}")
-        adb("shell", "input", "tap", str(x), str(y))
-        time.sleep(2)
-        # A tap changes route/theme; the next hierarchy should reflect it.
-        if label == "Yuletide" or label == "Settings":
-            return
-    raise AssertionError(f"Unable to tap {label}")
+def tap(label: str, position: tuple[int, int]) -> None:
+    x, y = position
+    print(f"Tap {label!r} at calibrated 720x1600 point {x},{y}")
+    adb("shell", "input", "tap", str(x), str(y), timeout=12)
+    time.sleep(2)
 
 
 def assert_green_canvas(path: Path, label: str) -> dict[str, float]:
@@ -99,7 +65,7 @@ def main() -> None:
     time.sleep(9)  # Wait for native splash and the intro hand-off.
     screenshot("01-library-before-theme.png")
 
-    tap("Settings", (235, 545))
+    tap("Settings", (152, 626))
     screenshot("02-settings-before-theme.png")
 
     tap("Yuletide", (445, 142))
