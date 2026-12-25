@@ -111,9 +111,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: gh release create "build-$VERSION_CODE" "Elnor-$GITHUB_REF_NAME.apk" --target "$GITHUB_SHA" --title "Elnora $GITHUB_REF_NAME" --generate-notes --latest
 
-      - name: Remove the superseded broken v1.0.4 releases
+      - name: Remove the superseded broken v1.0.4 build
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release delete build-100204 --yes --cleanup-tag
-          gh release delete v1.0.4 --yes --cleanup-tag
+          if gh release view build-100204 >/dev/null 2>&1; then
+            gh release delete build-100204 --yes --cleanup-tag
+          else
+            echo "The superseded build-100204 release is already absent."
+          fi
