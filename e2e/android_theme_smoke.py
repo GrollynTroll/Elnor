@@ -15,10 +15,15 @@ OUT = Path("emulator-artifacts")
 OUT.mkdir(exist_ok=True)
 
 
-def adb(*args: str, check: bool = True) -> str:
-    p = subprocess.run(["adb", *args], text=True, stdout=subprocess.PIPE,
-                       stderr=subprocess.STDOUT, check=check)
-    return p.stdout
+def adb(*args: str, check: bool = True, timeout: int = 20) -> str:
+    try:
+        p = subprocess.run(["adb", *args], text=True, stdout=subprocess.PIPE,
+                           stderr=subprocess.STDOUT, check=check, timeout=timeout)
+        return p.stdout
+    except subprocess.TimeoutExpired as error:
+        if check:
+            raise RuntimeError(f"adb command timed out after {timeout}s: {args}") from error
+        return ""
 
 
 def screenshot(name: str) -> Path:
@@ -31,8 +36,10 @@ def screenshot(name: str) -> Path:
 
 
 def hierarchy(name: str) -> ElementTree.Element | None:
-    adb("shell", "uiautomator", "dump", "/sdcard/elnora-window.xml", check=False)
-    xml = adb("shell", "cat", "/sdcard/elnora-window.xml", check=False)
+    # WebView accessibility trees can be slow to materialize; never let a dump
+    # block the emulator run indefinitely. Coordinate fallbacks remain available.
+    adb("shell", "uiautomator", "dump", "/sdcard/elnora-window.xml", check=False, timeout=6)
+    xml = adb("shell", "cat", "/sdcard/elnora-window.xml", check=False, timeout=4)
     (OUT / name).write_text(xml, encoding="utf-8")
     start = xml.find("<hierarchy")
     end = xml.rfind("</hierarchy>")
@@ -42,7 +49,7 @@ def hierarchy(name: str) -> ElementTree.Element | None:
 
 
 def tap(label: str, fallback: tuple[int, int]) -> None:
-    for _ in range(12):
+    for _ in range(3):
         root = hierarchy(f"hierarchy-{re.sub('[^a-z]+', '-', label.lower())}.xml")
         candidates = []
         if root is not None:
