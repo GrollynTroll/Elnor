@@ -42,6 +42,7 @@ public class MainActivity extends BridgeActivity {
     private static final String THEME_PREFS = "elnora.native";
     private static final String THEME_KEY = "theme";
 
+    private AppUpdater updater;
     private boolean lightTheme = false;
     /**
      * False only during a launch with no saved native theme (first run after install or update).
@@ -92,6 +93,7 @@ public class MainActivity extends BridgeActivity {
         // IME values before they are filtered for Chromium/WebView.
         final View decorView = getWindow().getDecorView();
         applyElnoraTheme();
+        updater = new AppUpdater(this, webView);
 
         ViewCompat.setOnApplyWindowInsetsListener(decorView, (view, windowInsets) -> {
             if (!imeAnimationRunning) {
@@ -176,6 +178,11 @@ public class MainActivity extends BridgeActivity {
             }
 
             @JavascriptInterface
+            public void installUpdate(String url) {
+                runOnUiThread(() -> updater.start(url));
+            }
+
+            @JavascriptInterface
             public void requestInsets() {
                 runOnUiThread(() -> ViewCompat.requestApplyInsets(decorView));
             }
@@ -217,6 +224,12 @@ public class MainActivity extends BridgeActivity {
                 );
             }
         });
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        if (updater != null) updater.onResume();
     }
 
     /** Applies the saved Elnora theme to every native surface, now and for the next launch. */
