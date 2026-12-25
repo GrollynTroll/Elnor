@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { ArrowLeft, Check, ExternalLink, RefreshCw } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { ArrowLeft, Check, Download, RefreshCw } from 'lucide-react';
 
 interface ReleaseInfo {
   tag_name: string;
@@ -7,7 +7,23 @@ interface ReleaseInfo {
   html_url: string;
   published_at: string | null;
   body?: string | null;
+  assets?: { name: string; browser_download_url: string }[];
 }
+
+type InstallPhase = 'idle' | 'downloading' | 'permission' | 'installing' | 'failed';
+
+declare global {
+  interface Window {
+    /** Called by the Android shell while it downloads and installs an update. */
+    elnoraUpdate?: (phase: InstallPhase, percent: number) => void;
+  }
+}
+
+const INSTALL_NOTES: Partial<Record<InstallPhase, string>> = {
+  permission: 'Allow Elnora to install apps, come back, then tap Update now.',
+  installing: 'Confirm the update in the Android window. Your tests stay on your phone.',
+  failed: 'The update could not be downloaded. Try again, or open the release page.',
+};
 
 type CheckState =
   | { status: 'idle' }
@@ -19,6 +35,7 @@ type CheckState =
 const CURRENT_BUILD_CODE = Number(import.meta.env.VITE_ANDROID_VERSION_CODE || 0);
 
 const CHANGELOG = [
+  { version: '1.0.3', date: 'Dec 25, 2026', changes: ['Download and install updates without leaving Elnora'] },
   { version: '1.0.2', date: 'Dec 25, 2026', changes: ['Lock a review so its answers, notes and drawings cannot be changed by accident'] },
   { version: '1.0.1', date: 'Dec 24, 2026', changes: ['The Update checker no longer reports the installed version as new'] },
   { version: '1.0.0', date: 'Dec 20, 2026', changes: ['A floating menu replaces the bottom tabs', 'Optional hourglass for each tome, with locked answers when the sand runs out', 'Settings and the Update checker arrive'] },
@@ -34,6 +51,13 @@ function releaseBuildCode(tag: string): number | null {
 
 export function UpdateChecker({ onBack }: { onBack: () => void }) {
   const [state, setState] = useState<CheckState>({ status: 'idle' });
+
+  const [install, setInstall] = useState<{ phase: InstallPhase; percent: number }>({ phase: 'idle', percent: 0 });
+
+  useEffect(() => {
+    window.elnoraUpdate = (phase, percent) => setInstall({ phase, percent });
+    return () => { delete window.elnoraUpdate; };
+  }, []);
 
   const checkForUpdates = async () => {
     setState({ status: 'checking' });
@@ -60,6 +84,17 @@ export function UpdateChecker({ onBack }: { onBack: () => void }) {
     if (!opened) window.location.assign(url);
   };
 
+  const installUpdate = (release: ReleaseInfo) => {
+    const apk = release.assets?.find((asset) => asset.name.endsWith('.apk'))?.browser_download_url;
+    const native = window.ElnoraNative;
+    if (apk && native?.installUpdate) {
+      setInstall({ phase: 'downloading', percent: 0 });
+      native.installUpdate(apk);
+    } else {
+      openRelease(release.html_url);
+    }
+  };
+
   const isChecking = state.status === 'checking';
   const hasUpdate = state.status === 'update';
   const isLatest = state.status === 'latest';
@@ -73,11 +108,11 @@ export function UpdateChecker({ onBack }: { onBack: () => void }) {
         ? 'You hold the latest edition.'
         : state.status === 'error'
           ? 'The archives are out of reach.'
-          : 'Version 1.0.2';
+          : 'Version 1.0.3';
   const subtitle = isChecking
     ? 'Checking the latest Elnora release on GitHub.'
     : hasUpdate
-      ? 'Build ' + (release ? releaseBuildCode(release.tag_name) : '') + ' is ready to view.'
+      ? 'Build ' + (release ? releaseBuildCode(release.tag_name) : '') + ' is ready to install.'
       : isLatest
         ? 'Latest release: ' + (release?.name || release?.tag_name) + '. Checked ' + checkedAt + '.'
         : state.status === 'error'
@@ -100,13 +135,23 @@ export function UpdateChecker({ onBack }: { onBack: () => void }) {
           </div>
           <h2>{title}</h2>
           <p aria-live="polite">{subtitle}</p>
-          {hasUpdate && release ? (
-            <button className="update-button" type="button" onClick={() => openRelease(release.html_url)}>
-              <ExternalLink size={17} /> View update
+          {install.phase === 'downloading' ? (
+            <button className="update-button" type="button" disabled>
+              <Download size={17} /> Downloading {install.percent}%
+            </button>
+          ) : hasUpdate && release ? (
+            <button className="update-button" type="button" onClick={() => installUpdate(release)}>
+              <Download size={17} /> Update now
             </button>
           ) : (
             <button className="update-button" type="button" disabled={isChecking} onClick={() => void checkForUpdates()}>
               <RefreshCw size={17} /> {isChecking ? 'Checking…' : state.status === 'error' ? 'Try again' : isLatest ? 'Check again' : 'Check for updates'}
+            </button>
+          )}
+          {INSTALL_NOTES[install.phase] && <small className="update-build" role="status">{INSTALL_NOTES[install.phase]}</small>}
+          {install.phase === 'failed' && release && (
+            <button className="update-link" type="button" onClick={() => openRelease(release.html_url)}>
+              Open release page
             </button>
           )}
           {isLatest && release && (
@@ -123,7 +168,7 @@ export function UpdateChecker({ onBack }: { onBack: () => void }) {
             <article className="settings-card log-card" key={entry.version}>
               <div className="log-heading">
                 <b>v{entry.version}</b>
-                {entry.version === '1.0.2' && <em>CURRENT</em>}
+                {entry.version === '1.0.3' && <em>CURRENT</em>}
                 <small>{entry.date}</small>
               </div>
               <ul>

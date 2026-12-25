@@ -191,7 +191,7 @@ export function handleSystemBack(): boolean {
 declare global {
   interface Window {
     elnoraHandleBack?: () => boolean;
-    ElnoraNative?: { requestInsets?: () => void };
+    ElnoraNative?: { requestInsets?: () => void; installUpdate?: (url: string) => void };
   }
 }
 window.elnoraHandleBack = handleSystemBack;

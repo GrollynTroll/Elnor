@@ -29,6 +29,7 @@
 - Choose how many questions it has and how many answer options each one gets.
 - Mark your answers, type notes and draw on any question.
 - Use it without internet. Everything is saved on your phone.
+- Update the app from its Update Checker screen.
 
 ## How it works
 
