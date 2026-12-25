@@ -28,7 +28,7 @@ def adb(*args: str, check: bool = True, timeout: int = 20) -> str:
 
 def screenshot(name: str) -> Path:
     p = subprocess.run(["adb", "exec-out", "screencap", "-p"],
-                       stdout=subprocess.PIPE, check=True)
+                       stdout=subprocess.PIPE, check=True, timeout=20)
     path = OUT / name
     path.write_bytes(p.stdout)
     print(f"Captured {path} ({len(p.stdout)} bytes)")
