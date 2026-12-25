@@ -65,10 +65,13 @@ def main() -> None:
     time.sleep(9)  # Wait for native splash and the intro hand-off.
     screenshot("01-library-before-theme.png")
 
-    tap("Settings", (152, 626))
+    # FAB is fixed to the lower-right corner; Settings is its middle menu item.
+    tap("Open menu", (626, 1458))
+    tap("Settings", (570, 1175))
     screenshot("02-settings-before-theme.png")
 
-    tap("Yuletide", (445, 142))
+    # Three theme books are centered in the Settings shelf; Yuletide is the third.
+    tap("Yuletide", (596, 470))
     time.sleep(2)
     settings = screenshot("03-settings-yuletide.png")
     settings_stats = assert_green_canvas(settings, "Settings / Yuletide")
