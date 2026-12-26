@@ -2,6 +2,8 @@
 """Exercise Yuletide in a real Android WebView and assert full-screen rendering."""
 from __future__ import annotations
 
+import base64
+import io
 import json
 import re
 import subprocess
@@ -81,6 +83,19 @@ def assert_library_content(path: Path) -> dict[str, float]:
     return result
 
 
+def diagnose(shot: Path) -> None:
+    """Print what was on screen into the job log, next to the failure."""
+    for line in adb("shell", "dumpsys", "window", check=False).splitlines():
+        if "mCurrentFocus" in line or "mFocusedApp" in line:
+            print(line.strip())
+    log = adb("logcat", "-d", check=False, timeout=30).splitlines()
+    print("\n".join([x for x in log if re.search(r"ANR in|FATAL EXCEPTION|Skipped \d+ frames|Renderer process", x)][-25:]))
+    small = Image.open(shot).convert("RGB").resize((180, 400))
+    buffer = io.BytesIO()
+    small.save(buffer, "JPEG", quality=55)
+    print("SCREEN_BASE64=" + base64.b64encode(buffer.getvalue()).decode())
+
+
 def main() -> None:
     adb("shell", "wm", "size", "720x1600")
     adb("shell", "wm", "density", "320")
@@ -120,5 +135,6 @@ if __name__ == "__main__":
     try:
         main()
     except Exception:
-        screenshot("failure-state.png")
+        shot = screenshot("failure-state.png")
+        diagnose(shot)
         raise
