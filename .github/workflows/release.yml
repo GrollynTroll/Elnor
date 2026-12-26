@@ -3,7 +3,7 @@ name: Release
 on:
   push:
     branches:
-      - 'v1.0.10'
+      - 'v1.0.11'
     tags:
       - 'v*'
 
@@ -50,6 +50,9 @@ jobs:
       - name: Use the shipped interface
         run: |
           cp app-ui/interface.html index.html
+          # Add the screen fitting rules just before the closing body tag.
+          python3 -c 'p="index.html"; s=open(p).read(); i=s.rindex("</body>"); open(p,"w").write(s[:i]+open("app-ui/fit.html").read()+s[i:])'
+          grep -q "window.elnoraFit" index.html
           # The interface is prebuilt, so VITE_ANDROID_VERSION_CODE cannot reach it.
           # Without this, the update checker reports every release as new.
           sed -i "s/el(t\.tag_name)!==null&&!0/el(t.tag_name)!==null\&\&el(t.tag_name)>$VERSION_CODE/" index.html
