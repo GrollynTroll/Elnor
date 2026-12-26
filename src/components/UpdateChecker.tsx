@@ -35,6 +35,7 @@ type CheckState =
 const CURRENT_BUILD_CODE = Number(import.meta.env.VITE_ANDROID_VERSION_CODE || 0);
 
 const CHANGELOG = [
+  { version: '1.0.10', date: 'Dec 26, 2026', changes: ['The white Christmas bulbs now hang from the wire'] },
   { version: '1.0.9', date: 'Dec 26, 2026', changes: ['Leaving large tomes is much faster', 'The Christmas theme no longer keeps the phone busy in the background'] },
   { version: '1.0.8', date: 'Dec 26, 2026', changes: ['Cleaner candy cane logo and a better fitting Santa hat', 'In-app updates download correctly again'] },
   { version: '1.0.7', date: 'Dec 25, 2026', changes: ['Large tomes scroll without lag'] },
@@ -112,7 +113,7 @@ export function UpdateChecker({ onBack }: { onBack: () => void }) {
         ? 'You hold the latest edition.'
         : state.status === 'error'
           ? 'The archives are out of reach.'
-          : 'Version 1.0.9';
+          : 'Version 1.0.10';
   const subtitle = isChecking
     ? 'Checking the latest Elnora release on GitHub.'
     : hasUpdate
