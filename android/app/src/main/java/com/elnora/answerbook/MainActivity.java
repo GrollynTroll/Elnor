@@ -5,6 +5,7 @@ import android.content.ComponentName;
 import android.content.pm.PackageManager;
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.content.res.Configuration;
 import android.graphics.Rect;
 import android.graphics.drawable.ColorDrawable;
 import android.os.Build;
@@ -39,6 +40,7 @@ public class MainActivity extends BridgeActivity {
     private static final long SPLASH_FAILSAFE_MS = 5000;
     /** Comfortably longer than the system's own splash exit animation. */
     private static final long SPLASH_EXIT_MS = 1500;
+    private static final int MAX_TEXT_ZOOM = 115;
 
     /** Native copy of the theme chosen inside Elnora, readable before the WebView exists. */
     private static final String THEME_PREFS = "elnora.native";
@@ -112,6 +114,11 @@ public class MainActivity extends BridgeActivity {
         final View decorView = getWindow().getDecorView();
         applyElnoraTheme();
         updater = new AppUpdater(this, webView);
+
+        // Lets the page choose a wider layout on tablets (see app-ui/fit.html).
+        webView.getSettings().setUseWideViewPort(true);
+        // Very large system font sizes push controls off small screens.
+        webView.getSettings().setTextZoom(Math.min(webView.getSettings().getTextZoom(), MAX_TEXT_ZOOM));
 
         ViewCompat.setOnApplyWindowInsetsListener(decorView, (view, windowInsets) -> {
             if (!imeAnimationRunning) {
@@ -197,6 +204,11 @@ public class MainActivity extends BridgeActivity {
             }
 
             @JavascriptInterface
+            public int windowWidthDp() {
+                return getResources().getConfiguration().screenWidthDp;
+            }
+
+            @JavascriptInterface
             public void installUpdate(String url) {
                 runOnUiThread(() -> updater.start(url));
             }
@@ -243,6 +255,21 @@ public class MainActivity extends BridgeActivity {
                 );
             }
         });
+    }
+
+    /** Folding, unfolding and split screen change the width without restarting the activity. */
+    @Override
+    public void onConfigurationChanged(Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        getBridge().getWebView().evaluateJavascript("window.elnoraFit && window.elnoraFit()", null);
+        ViewCompat.requestApplyInsets(getWindow().getDecorView());
+    }
+
+    /** How much the page is scaled up. Keep in step with app-ui/fit.html. */
+    private float fitScale() {
+        int width = getResources().getConfiguration().screenWidthDp;
+        if (width < 600) return 1f;
+        return width / (float) Math.round(Math.min(640f, Math.max(480f, width / 1.5f)));
     }
 
     @Override
@@ -363,7 +390,7 @@ public class MainActivity extends BridgeActivity {
         }
 
         float density = decorView.getResources().getDisplayMetrics().density;
-        float pxScale = density > 0 ? density : 1f;
+        float pxScale = (density > 0 ? density : 1f) * fitScale();
         int imeBottomCssPx = (int) Math.ceil(imeBottomPx / pxScale);
         int safeTopCssPx = (int) Math.ceil(safeInsets.top / pxScale);
         int safeRightCssPx = (int) Math.ceil(safeInsets.right / pxScale);

@@ -1,0 +1,40 @@
+<!-- Screen fitting. Inserted into interface.html by the release workflow. -->
+<style>
+  /* Narrow phones */
+  @media (max-width: 340px) {
+    html body .qtag { white-space: normal; overflow: visible; line-height: 1.15; font-size: 10px; letter-spacing: 0; }
+    html body .draw-screen .tool-row { gap: 4px; padding-left: 6px; padding-right: 6px; }
+    html body .draw-screen .tool-row .seg { min-width: 0; flex: 1 1 auto; }
+    html body .draw-screen .tool-row .seg button { min-width: 0; flex: 1 1 0; padding-left: 0; padding-right: 0; }
+    html body .draw-screen .tool-row .seg button span { display: none; }
+    html body .draw-screen .tool-row .icon-btn { width: 40px; min-width: 40px; }
+    html body .draw-screen .eln-picks { gap: 4px; padding-left: 6px; padding-right: 6px; }
+    html body .draw-screen .eln-picks button { min-width: 0; flex: 1 1 0; gap: 4px; padding-left: 4px; padding-right: 4px; font-size: 11px; }
+    html body .draw-screen > .bar { gap: 2px; padding-left: 4px; padding-right: 6px; }
+    html body .draw-screen > .bar .btn.filled { padding-left: 12px; padding-right: 12px; }
+    html body .draw-screen .bar-main { font-size: 16px; }
+  }
+  /* Short screens and split screen: give the room back to the drawing page */
+  @media (max-height: 600px) {
+    html body .draw-screen > .bar { min-height: 48px; padding-top: calc(var(--safe-area-inset-top, 0px) + 4px); padding-bottom: 4px; }
+    html body .draw-screen .zoom-controls { padding-top: 2px; padding-bottom: 2px; }
+    html body .draw-screen .tool-row, html body .draw-screen .eln-picks { padding-top: 4px; padding-bottom: 4px; }
+  }
+</style>
+<script>
+  /* Tablets and unfolded foldables: lay out like a large phone and scale up evenly.
+     MainActivity.fitScale uses the same numbers for the system bar and keyboard insets. */
+  window.elnoraFit = function () {
+    var n = window.ElnoraNative;
+    var w = (n && n.windowWidthDp && n.windowWidthDp()) || screen.width;
+    var meta = document.querySelector('meta[name=viewport]');
+    var content = 'width=device-width, initial-scale=1, viewport-fit=cover';
+    if (w >= 600) {
+      var layout = Math.round(Math.min(640, Math.max(480, w / 1.5)));
+      var s = w / layout;
+      content = 'width=' + layout + ', initial-scale=' + s + ', minimum-scale=' + s + ', maximum-scale=' + s + ', viewport-fit=cover';
+    }
+    if (meta.content !== content) meta.content = content;
+  };
+  window.elnoraFit();
+</script>
