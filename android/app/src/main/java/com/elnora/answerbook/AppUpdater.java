@@ -25,7 +25,7 @@ import java.util.Locale;
  */
 final class AppUpdater {
 
-    private static final String RELEASES = "https://github.com/GrollynTroll/Elnor/releases/download/";
+    private static final String RELEASES = "https://github.com/GrollynTroll/Elnora/releases/download/";
 
     private final AppCompatActivity activity;
     private final WebView webView;

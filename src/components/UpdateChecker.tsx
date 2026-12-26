@@ -35,6 +35,9 @@ type CheckState =
 const CURRENT_BUILD_CODE = Number(import.meta.env.VITE_ANDROID_VERSION_CODE || 0);
 
 const CHANGELOG = [
+  { version: '1.0.8', date: 'Dec 26, 2026', changes: ['Cleaner candy cane logo and a better fitting Santa hat', 'In-app updates download correctly again'] },
+  { version: '1.0.7', date: 'Dec 25, 2026', changes: ['Large tomes scroll without lag'] },
+  { version: '1.0.6', date: 'Dec 25, 2026', changes: ['Christmas update with the Yuletide theme'] },
   { version: '1.0.3', date: 'Dec 25, 2026', changes: ['Download and install updates without leaving Elnora'] },
   { version: '1.0.2', date: 'Dec 25, 2026', changes: ['Lock a review so its answers, notes and drawings cannot be changed by accident'] },
   { version: '1.0.1', date: 'Dec 24, 2026', changes: ['The Update checker no longer reports the installed version as new'] },
@@ -62,7 +65,7 @@ export function UpdateChecker({ onBack }: { onBack: () => void }) {
   const checkForUpdates = async () => {
     setState({ status: 'checking' });
     try {
-      const response = await fetch('https://api.github.com/repos/GrollynTroll/Elnor/releases/latest', {
+      const response = await fetch('https://api.github.com/repos/GrollynTroll/Elnora/releases/latest', {
         headers: { Accept: 'application/vnd.github+json' },
         cache: 'no-store',
       });
@@ -108,7 +111,7 @@ export function UpdateChecker({ onBack }: { onBack: () => void }) {
         ? 'You hold the latest edition.'
         : state.status === 'error'
           ? 'The archives are out of reach.'
-          : 'Version 1.0.3';
+          : 'Version 1.0.8';
   const subtitle = isChecking
     ? 'Checking the latest Elnora release on GitHub.'
     : hasUpdate
