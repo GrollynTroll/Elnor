@@ -1,0 +1,33 @@
+name: Apply v1.0.8 patch
+
+on:
+  push:
+    branches: ['v1.0.8']
+    paths: ['release_patch.py', '.github/workflows/apply-v108.yml']
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: pip install shapely==2.2.0
+      - run: python release_patch.py
+      - name: Check the result matches the tested copy
+        run: |
+          git diff --name-only | LC_ALL=C sort
+          SUM=$(cat $(git diff --name-only | LC_ALL=C sort) | sha256sum | cut -d ' ' -f 1)
+          echo "$SUM"
+          test "$SUM" = ca828211914542169f672c9c35ae6c4ddc0c8b069b216eb184d0973317a7259a
+      - name: Commit
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -am 'Release v1.0.8: clean candy logo, seated hat, fix in-app update'
+          git push
