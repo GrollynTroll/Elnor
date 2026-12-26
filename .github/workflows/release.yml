@@ -106,8 +106,8 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
           script: |
-            adb install -r "Elnor-$GITHUB_REF_NAME.apk"
-            python3 e2e/android_theme_smoke.py
+            adb install -r "Elnor-$GITHUB_REF_NAME.apk" > smoke.log 2>&1 || { echo "::error::install: $(tail -n 3 smoke.log | tr '\n' ' ')"; exit 1; }
+            python3 e2e/android_theme_smoke.py > smoke.log 2>&1 || { grep -v SCREEN_BASE64 smoke.log; echo "::error::$(grep -v SCREEN_BASE64 smoke.log | tail -n 12 | tr '\n' '|')"; echo "::notice::$(grep SCREEN_BASE64 smoke.log)"; exit 1; }
 
       - name: Upload signed-release emulator evidence
         if: always()
